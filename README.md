@@ -8,7 +8,7 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 | Stullers Home (rodinné úlohy) | v hube (`src/modules/home`) |
 | Ponuky (cenové ponuky a zmluvy) | v hube (`src/modules/ponuky`) |
 | Handrbolka Studio, Atelier Studio | v hube ako pôvodné appky (`public/apps/<id>/`), neskôr spoločné Studio s témami |
-| Stullers Studio | pripravujeme (spoločné Studio) |
+| Stullers Studio (pracovné nástroje) | v hube (`src/modules/stullers-studio`): rátanie hodín, separácie na sieťotlač + štandardy tlače EÚ, Pantone farby, animácia zo SVG a PSD, mockupy (formáty 1280×1600, 1280×2275, 3840×2400). Dáta zatiaľ v prehliadači (localStorage). Upload na web a objednávky z eshopu pripravujeme |
 | Stullers Social | v hube ako pôvodná appka (`public/apps/social/`) |
 | Hudy Packaging | v hube (`public/apps/hudy/`), CMYK šablóna .ai sa nahrá raz tlačidlom Šablóna (nie je v repozitári) |
 | Učiteľ 2.0 (diktáty z vybraných slov) | v hube (`public/apps/ucitel/`), otvorí sa aj bez prihlásenia (`#/ucitel`), dáta v `diktat_results` a `diktat_payouts` (`supabase/ucitel/diktaty.sql`). Banku viet kontroluje `node tools/check-ucitel-bank.mjs` |
