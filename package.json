@@ -13,6 +13,7 @@
     "@pdf-lib/fontkit": "^1.1.1",
     "@simplewebauthn/browser": "13.3.0",
     "@supabase/supabase-js": "^2.118.0",
+    "ag-psd": "^34.2.3",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "react": "^19.3.1",

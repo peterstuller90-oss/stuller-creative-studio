@@ -1,0 +1,112 @@
+/* Stullers studio. Scoped to .mod-stullers-studio by vite.config.ts. */
+:root {
+  --ink: #5b4b7a;
+  --coral: #f66c85;
+  --mint: #acffd3;
+  --muted: #8a7fa0;
+  --line: #e6e0f0;
+  --card: #fff;
+  --border: 2px solid var(--ink);
+  --shadow: 0 4px 0 var(--ink);
+  --ease: cubic-bezier(0.42, 0, 0.58, 1);
+  color: var(--ink);
+}
+.ss-page { max-width: 760px; margin: 0 auto; padding: 20px 16px calc(env(safe-area-inset-bottom) + 40px); display: flex; flex-direction: column; gap: 14px; }
+.ss-head { text-align: center; margin-bottom: 6px; }
+.ss-head h1 { margin: 0; font-size: 36px; line-height: 1.1; }
+.ss-head p { margin: 4px 0 0; color: var(--muted); }
+p { margin: 0; line-height: 1.4; }
+
+/* Sections (folded at start, easy ease when opened) */
+.ss-section { background: var(--card); border: var(--border); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+.ss-section > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 16px 20px; font-size: 22px; }
+.ss-section > summary::-webkit-details-marker, .ss-sub > summary::-webkit-details-marker { display: none; }
+.ss-section > summary small { color: var(--muted); font-size: 15px; }
+.ss-section > summary::after, .ss-sub > summary::after { content: '›'; font-size: 26px; line-height: 1; transition: transform 0.3s var(--ease); }
+.ss-section[open] > summary::after, .ss-sub[open] > summary::after { transform: rotate(90deg); }
+.ss-body { padding: 0 20px 20px; animation: ss-open 0.35s var(--ease); }
+.ss-sub { border: 2px solid var(--line); border-radius: 18px; }
+.ss-sub > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+.ss-sub-body { padding: 0 16px 16px; animation: ss-open 0.35s var(--ease); }
+@keyframes ss-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ss-body, .ss-sub-body { animation: none; } }
+
+/* Layout */
+.ss-stack { display: flex; flex-direction: column; gap: 12px; }
+.ss-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ss-grow { flex: 1; min-width: 0; }
+.ss-grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.ss-grid3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 560px) { .ss-grid2 { grid-template-columns: 1fr 1fr; } .ss-grid3 { grid-template-columns: 1fr 1fr 1fr; } }
+.ss-card { border: 2px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.ss-info { background: #f6f3fb; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.ss-muted { color: var(--muted); font-size: 16px; }
+.ss-error { color: #c73a57; }
+
+/* Controls (no capitals) */
+.ss-btn { display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; border: var(--border); border-radius: 999px; padding: 10px 18px; font-size: 18px; text-decoration: none; cursor: pointer; transition: transform 0.15s var(--ease), opacity 0.2s; }
+.ss-btn:active { transform: translateY(2px); }
+.ss-btn:disabled { opacity: 0.45; cursor: default; }
+.ss-btn.ghost { background: #fff; color: var(--ink); }
+.ss-btn.sm { padding: 6px 12px; font-size: 15px; }
+.ss-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ss-field > span { font-size: 14px; color: var(--muted); }
+.ss-field input:not([type=range]):not([type=color]), .ss-inkname input, .ss-layers select { font: inherit; font-size: 18px; color: var(--ink); padding: 9px 12px; border: var(--border); border-radius: 14px; background: #fff; width: 100%; }
+.ss-field input[type=color] { width: 100%; height: 44px; border: var(--border); border-radius: 14px; padding: 2px; background: #fff; }
+.ss-field input[type=range] { width: 100%; accent-color: var(--coral); }
+.ss-check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.ss-check input { width: 20px; height: 20px; accent-color: var(--coral); }
+.ss-seg { display: flex; border: var(--border); border-radius: 999px; overflow: hidden; }
+.ss-seg button { flex: 1; border: 0; background: #fff; color: var(--ink); padding: 9px 10px; font-size: 16px; cursor: pointer; transition: background 0.25s var(--ease); }
+.ss-seg button.on { background: var(--ink); color: #fff; }
+
+/* Time tracking */
+.ss-now { background: var(--mint); border: var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.ss-now small { color: var(--ink); opacity: 0.7; }
+.ss-now strong { font-size: 22px; }
+.ss-now strong span { opacity: 0.7; }
+.ss-clock { font-size: 48px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ss-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ss-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; transition: border-color 0.3s var(--ease); }
+.ss-list li.on { border-color: var(--coral); }
+.ss-list li.done { opacity: 0.75; }
+.ss-list small { color: var(--muted); }
+.ss-totals { list-style: none; margin: 0; padding: 0; }
+.ss-totals li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+
+/* Pantone + inks */
+.ss-swatches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ss-swatches li { display: flex; align-items: center; gap: 12px; }
+.ss-swatches small { display: block; }
+.ss-chip { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); flex: none; display: inline-block; }
+.ss-chip.sm { width: 22px; height: 22px; border-radius: 6px; vertical-align: middle; }
+.ss-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-picks label { display: flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.ss-picks label.on { border-color: var(--ink); }
+.ss-picks input { display: none; }
+.ss-inkname { display: flex; align-items: center; gap: 10px; }
+.ss-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ss-checklist label { display: flex; gap: 10px; align-items: flex-start; line-height: 1.35; }
+.ss-checklist input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--coral); }
+.ss-plan { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4; }
+
+/* Files, previews */
+.ss-drop { position: relative; display: grid; place-items: center; min-height: 120px; border: 2px dashed var(--ink); border-radius: 18px; padding: 12px; cursor: pointer; text-align: center; overflow: hidden; }
+.ss-drop.sm { min-height: 64px; }
+.ss-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ss-drop img { max-width: 100%; max-height: 220px; object-fit: contain; }
+.ss-preview { width: 100%; height: auto; border-radius: 12px; border: 2px solid var(--line); background: #fff; }
+.ss-films { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.ss-films li { display: flex; flex-direction: column; gap: 6px; }
+.ss-films img { width: 100%; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+.ss-formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ss-formats button { display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 14px; padding: 8px; cursor: pointer; text-align: left; font-size: 14px; transition: border-color 0.25s var(--ease); }
+.ss-formats button.on { border-color: var(--ink); }
+.ss-formats small { display: block; color: var(--muted); font-size: 12px; }
+.ss-ratio { width: 18px; flex: none; border: 2px solid currentColor; border-radius: 3px; }
+.ss-preview-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ss-canvas { max-width: 100%; max-height: 60vh; border: 2px solid var(--line); border-radius: 12px; background: #fff; touch-action: none; }
+.ss-canvas.grab { cursor: grab; }
+.ss-layers { list-style: none; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.ss-layers li { display: grid; grid-template-columns: 1fr 150px; gap: 8px; align-items: center; }
+.ss-layers select { font-size: 15px; padding: 6px 8px; }
