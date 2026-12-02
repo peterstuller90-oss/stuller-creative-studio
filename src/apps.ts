@@ -19,6 +19,7 @@ export interface HubApp {
 }
 
 export const APPS: HubApp[] = [
+  { id: 'asistent', name: 'Stullers Asistent', description: 'AI pomocník pre všetky appky: úlohy, ponuky, učenie, texty', module: true, audience: ['parent'] },
   { id: 'home', name: 'Stullers Home', description: 'Rodinné úlohy, body a levely', module: true, audience: ['parent', 'child'] },
   { id: 'ponuky', name: 'Ponuky', description: 'Cenové ponuky a zmluvy', module: true, audience: ['parent'] },
   { id: 'stullers-studio', name: 'Stullers Studio', description: 'Grafika pre Štullers (pripravujeme)', audience: ['parent'] },
