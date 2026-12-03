@@ -21,3 +21,14 @@ export function usePalette() {
   }
   return [spots, update] as const
 }
+
+export const loadPalette = () => load<Spot[]>(KEY, [])
+
+/** Add a color outside the Pantone section (the assistant). The section updates through the same event. */
+export function addSpot(code: string, hex: string, note?: string): Spot {
+  const c = code.trim()
+  const spot: Spot = { id: Date.now().toString(36), code: /^pantone/i.test(c) ? c.replace(/^pantone/i, 'PANTONE') : `PANTONE ${c}`, hex, note: note?.trim() || undefined }
+  save(KEY, [...loadPalette(), spot])
+  window.dispatchEvent(new Event(EVENT))
+  return spot
+}

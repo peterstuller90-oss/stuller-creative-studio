@@ -110,3 +110,37 @@ p { margin: 0; line-height: 1.4; }
 .ss-layers { list-style: none; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .ss-layers li { display: grid; grid-template-columns: 1fr 150px; gap: 8px; align-items: center; }
 .ss-layers select { font-size: 15px; padding: 6px 8px; }
+
+/* ── Asistent: plávajúce tlačidlo a okno rozhovoru ── */
+.ss-fab { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 70; width: 64px; height: 64px; border-radius: 50%; border: var(--border); background: var(--coral, #f66c85); box-shadow: var(--shadow); font-size: 28px; cursor: pointer; }
+.ss-fab:active { transform: translateY(2px); }
+.ss-chat { position: fixed; right: 12px; left: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 70; margin-left: auto; max-width: 440px; height: min(640px, calc(100dvh - env(safe-area-inset-top) - 80px)); display: flex; flex-direction: column; background: var(--card); border: var(--border); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+.ss-chat.small { height: auto; }
+.ss-chat-head { display: flex; align-items: center; gap: 6px; padding: 10px 12px 10px 18px; border-bottom: 2px solid var(--line); cursor: default; }
+.ss-chat.small .ss-chat-head { border-bottom: none; cursor: pointer; }
+.ss-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; border: none; background: none; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--ink); }
+.ss-icon.on { background: var(--mint, #acffd3); }
+.ss-icon.big { min-width: 44px; height: 44px; font-size: 20px; flex: none; }
+.ss-icon.rec { background: var(--coral, #f66c85); animation: ss-pulse 1s ease-in-out infinite; }
+.ss-icon.send { background: var(--ink); color: #fff; }
+.ss-icon:disabled { opacity: 0.4; }
+@keyframes ss-pulse { 50% { transform: scale(1.12); } }
+.ss-chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ss-idea { text-align: left; border: 2px solid var(--line); background: #f6f3fb; border-radius: 16px; padding: 9px 12px; font: inherit; font-size: 16px; color: inherit; cursor: pointer; }
+.ss-msgs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ss-msg { display: flex; flex-direction: column; gap: 3px; max-width: 88%; }
+.ss-msg.user { align-self: flex-end; align-items: flex-end; }
+.ss-msg.assistant { align-self: flex-start; }
+.ss-bubble { white-space: pre-wrap; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 18px; line-height: 1.35; font-size: 17px; }
+.ss-msg.user .ss-bubble { background: var(--ink); color: #fff; }
+.ss-msg.err .ss-bubble { background: #ffd3ee; }
+.ss-typing { display: flex; gap: 5px; padding: 14px; }
+.ss-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); animation: ss-blink 1.2s infinite; }
+.ss-typing span:nth-child(2) { animation-delay: 0.2s; }
+.ss-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ss-blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+.ss-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
+.ss-chip-file { display: inline-flex; align-items: center; gap: 4px; background: #f6f3fb; border-radius: 999px; padding: 4px 4px 4px 10px; font-size: 14px; max-width: 100%; overflow: hidden; }
+.ss-chip-file button { border: none; background: none; cursor: pointer; font-size: 12px; }
+.ss-composer { display: flex; align-items: flex-end; gap: 4px; padding: 10px; border-top: 2px solid var(--line); }
+.ss-composer textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 17px; color: inherit; border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; max-height: 120px; }

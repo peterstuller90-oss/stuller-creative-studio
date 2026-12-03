@@ -1,32 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { clock, download, dur, load, save, skDate, skTime } from '../lib/util'
+import { clock, download, dur, save, skDate, skTime } from '../lib/util'
+import { HODINY_EVENT, KEY, MAX_UNDO, loadHodiny, newId, pause, spent, type State, type Task } from '../lib/hodiny'
 
 /** Time tracking: tasks (name + subname), play / pause / finish, and undo for the last step. */
 
-interface Session { start: number; end: number }
-interface Task {
-  id: string
-  name: string
-  sub: string
-  created: number
-  sessions: Session[]
-  /** Start of the running stretch, null when paused or finished. */
-  running: number | null
-  done: boolean
-}
-interface State { tasks: Task[]; history: Task[][] }
-
-const KEY = 'stullers-studio.hodiny'
-const MAX_UNDO = 40
-
-const spent = (t: Task, now: number) =>
-  t.sessions.reduce((sum, s) => sum + (s.end - s.start), 0) + (t.running ? now - t.running : 0)
-
-const pause = (t: Task, now: number): Task =>
-  t.running ? { ...t, sessions: [...t.sessions, { start: t.running, end: now }], running: null } : t
-
 export function Hodiny() {
-  const [state, setState] = useState<State>(() => load<State>(KEY, { tasks: [], history: [] }))
+  const [state, setState] = useState<State>(loadHodiny)
   const [now, setNow] = useState(Date.now())
   const [name, setName] = useState('')
   const [sub, setSub] = useState('')
@@ -39,6 +18,12 @@ export function Hodiny() {
     return () => clearInterval(id)
   }, [anyRunning])
   useEffect(() => save(KEY, state), [state])
+  // The assistant can change the list too (pustiť stopky, pridať čas): reload it then.
+  useEffect(() => {
+    const on = () => { setState(loadHodiny()); setNow(Date.now()) }
+    window.addEventListener(HODINY_EVENT, on)
+    return () => window.removeEventListener(HODINY_EVENT, on)
+  }, [])
 
   /** Every change keeps the previous list, so "Vrátiť naspäť" can bring it back. */
   const change = (fn: (tasks: Task[], at: number) => Task[]) =>
@@ -67,7 +52,7 @@ export function Hodiny() {
   const create = () => {
     const n = name.trim()
     if (!n) return
-    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+    const id = newId()
     change((tasks, at) => [
       { id, name: n, sub: sub.trim(), created: at, sessions: [], running: at, done: false },
       ...tasks.map((t) => pause(t, at)),

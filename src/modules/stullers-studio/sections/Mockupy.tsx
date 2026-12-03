@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FORMATS, canvasBlob, download, loadImage, nb, slug } from '../lib/util'
 import { FormatPicker } from './FormatPicker'
+import { clamp, onJob, type MockupJob } from '../lib/jobs'
 
 /** Mockups: a photo (shirt, poster, wall…) with the design placed on it, exported in the three formats. */
 
@@ -50,6 +51,18 @@ export function Mockupy() {
   const pick = async (f: File | undefined, set: (i: HTMLImageElement) => void) => {
     if (f) set(await loadImage(URL.createObjectURL(f)))
   }
+
+  // A job from the assistant: photo, design and placement.
+  useEffect(() => onJob<MockupJob>('mockupy', async (job) => {
+    if (FORMATS.some((f) => f.id === job.format)) setFormat(job.format!)
+    if (job.photo) setBg(await loadImage(URL.createObjectURL(job.photo)))
+    if (job.art) { setArt(await loadImage(URL.createObjectURL(job.art))); setArtName(job.art.name.replace(/\.[^.]+$/, '')) }
+    setP((cur) => ({
+      x: clamp(job.x, 0, 100, cur.x), y: clamp(job.y, 0, 100, cur.y), size: clamp(job.size, 5, 150, cur.size),
+      rot: clamp(job.rot, -180, 180, cur.rot), opacity: clamp(job.opacity, 10, 100, cur.opacity),
+      blend: typeof job.blend === 'boolean' ? job.blend : cur.blend,
+    }))
+  }), [])
 
   // Move the design by dragging it on the preview.
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {

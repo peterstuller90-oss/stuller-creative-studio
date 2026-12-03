@@ -22,6 +22,11 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 - `src/lib/supabase.ts` – jeden spoločný Supabase klient pre všetky moduly.
 - `supabase/` – SQL a Edge Functions jednotlivých modulov.
 
+## Asistent v Stullers Studio (AI agent)
+- V Stullers Studio je v rohu tlačidlo 🎤. Peter píše alebo diktuje, čo z čoho spraviť, prikladá súbory (systémový výber, teda aj iCloud Drive a Google Drive) a asistent pripraví animáciu, mockup alebo separácie, pustí stopky na hodinách, pridá Pantone farbu. Odpovedať vie aj nahlas.
+- Agent = Claude v slučke s nástrojmi. Slučka beží v prehliadači (`src/modules/stullers-studio/lib/agent.ts`), lebo tam sú súbory aj dáta appky. Edge Function `asistent` (`supabase/asistent/functions/asistent`) drží kľúč `ANTHROPIC_API_KEY`, pokyny a zoznam nástrojov a robí jedno kolo naraz. Používať ju smie iba rodič.
+- Nový nástroj: popis v `TOOLS` vo funkcii a vykonanie v `runTool` v `lib/agent.ts`. Sekcie dostávajú prácu cez `lib/jobs.ts`. Nasadenie funkcie: `supabase functions deploy asistent`.
+
 ## Bezpečnosť
 - V kóde je iba verejný (publishable) Supabase kľúč. Dáta chráni prihlásenie a RLS pravidlá v databáze.
 - Tajné kľúče (napr. pre notifikácie) sú v Supabase → Edge Functions → Secrets, nikdy v repozitári.
