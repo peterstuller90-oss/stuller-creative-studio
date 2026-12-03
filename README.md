@@ -22,6 +22,15 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 - `src/lib/supabase.ts` – jeden spoločný Supabase klient pre všetky moduly.
 - `supabase/` – SQL a Edge Functions jednotlivých modulov.
 
+## Projekty v Stullers Studio
+
+Hlavné menu Stullers Studia sú projekty (`src/modules/stullers-studio/sections/Projekty.tsx`, `ProjektDetail.tsx`). Projekt má záložky Podklady, Analýza, Nástroje a Výstupy.
+
+- **Supabase** (`supabase/home/studio-projekty.sql`, iba rodičia): tabuľky `studio_projekty` a `studio_subory` s názvami, technickou analýzou a malými náhľadmi (JPEG ~30 KB). Obsahovú analýzu zapisuje Claude do `studio_projekty.analyza`.
+- **Celé súbory** ostávajú v zariadení (IndexedDB), výstupy sa navyše stiahnu. V Safari si nastav priečinok na sťahovanie, napríklad iCloud Drive / Stullers Projekty.
+- **Technická analýza** (`lib/analyza.ts`) sa spraví sama po nahratí: rozmery, DPI pre tlač, RGB/CMYK, farby, text v krivkách, obrysy, vrstvy PSD.
+- **Výstupy**: všetko stiahnuté z nástrojov v otvorenom projekte sa uloží ako `projekt-popis-v1.png`, `-v2`…; „Sprav náhľad“ uloží JPEG do web size a pod ním je text mailu na kontrolu.
+
 ## Asistent v Stullers Studio (AI agent)
 - V Stullers Studio je v rohu tlačidlo 🎤. Peter píše alebo diktuje, čo z čoho spraviť, prikladá súbory (systémový výber, teda aj iCloud Drive a Google Drive) a asistent pripraví animáciu, mockup alebo separácie, pustí stopky na hodinách, pridá Pantone farbu. Odpovedať vie aj nahlas.
 - Agent = Claude v slučke s nástrojmi. Slučka beží v prehliadači (`src/modules/stullers-studio/lib/agent.ts`), lebo tam sú súbory aj dáta appky. Edge Function `asistent` (`supabase/asistent/functions/asistent`) drží kľúč `ANTHROPIC_API_KEY`, pokyny a zoznam nástrojov a robí jedno kolo naraz. Používať ju smie iba rodič.

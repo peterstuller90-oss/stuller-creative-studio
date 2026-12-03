@@ -141,6 +141,29 @@ export const demoFetch: typeof fetch = async (input, init) => {
   }))
   if (p.endsWith('/tasks')) return json(TASKS)
   if (p.endsWith('/xp_transactions')) return json(xp)
+  const studio = /\/(studio_projekty|studio_subory)$/.exec(p)?.[1]
+  if (studio) return studioTable(studio, url, init, body)
   if (p.includes('/storage/')) return json({ message: 'V ukážke sa fotky neukladajú.' }, 400)
   return json([])
+}
+
+// Stullers studio projekty v pamäti (len na lokálne skúšanie).
+const studioRows: Record<string, Record<string, unknown>[]> = { studio_projekty: [], studio_subory: [] }
+function studioTable(t: string, url: URL, init: RequestInit | undefined, body: Record<string, unknown>) {
+  const method = init?.method ?? 'GET'
+  const single = new Headers(init?.headers).get('accept')?.includes('vnd.pgrst.object') ?? false
+  const filters = [...url.searchParams].filter(([k]) => !['select', 'order', 'limit'].includes(k))
+  const match = (r: Record<string, unknown>) => filters.every(([k, v]) =>
+    v.startsWith('eq.') ? String(r[k]) === v.slice(3) : v === 'not.is.null' ? r[k] != null : v.startsWith('lt.') ? true : true)
+  const list = studioRows[t]
+  const now = new Date().toISOString()
+  if (method === 'POST') {
+    const row = { id: crypto.randomUUID(), created_at: now, updated_at: now, klient: '', poznamka: '', analyza: '', archiv: false, tech: {}, nahlad: null, ...body }
+    list.push(row)
+    return json(single ? row : [row], 201)
+  }
+  if (method === 'PATCH') { list.filter(match).forEach((r) => Object.assign(r, body)); return json(null, 204) }
+  if (method === 'DELETE') { studioRows[t] = list.filter((r) => !match(r)); return json(null, 204) }
+  const out = list.filter(match).sort((a, b) => String(t === 'studio_projekty' ? b.updated_at : a.created_at).localeCompare(String(t === 'studio_projekty' ? a.updated_at : b.created_at)))
+  return json(single ? out[0] ?? null : out)
 }

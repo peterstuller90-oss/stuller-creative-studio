@@ -57,7 +57,12 @@ export const ease = (t: number) => {
   return 3 * (1 - u) * u * u + u * u * u
 }
 
-export function download(blob: Blob, name: string) {
+/** A project can listen to downloads, so tool outputs are also saved into it (see lib/projekty.ts). */
+let afterDownload: ((blob: Blob, name: string) => void) | null = null
+export const onDownload = (fn: ((blob: Blob, name: string) => void) | null) => { afterDownload = fn }
+
+export function download(blob: Blob, name: string, keep = true) {
+  if (keep) afterDownload?.(blob, name)
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

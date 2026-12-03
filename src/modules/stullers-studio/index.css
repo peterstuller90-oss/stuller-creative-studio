@@ -11,7 +11,7 @@
   --ease: cubic-bezier(0.42, 0, 0.58, 1);
   color: var(--ink);
 }
-.ss-page { max-width: 760px; margin: 0 auto; padding: 20px 16px calc(env(safe-area-inset-bottom) + 40px); display: flex; flex-direction: column; gap: 14px; }
+.ss-page { max-width: 760px; margin: 0 auto; padding: 20px 16px calc(env(safe-area-inset-bottom) + 100px); display: flex; flex-direction: column; gap: 14px; }
 .ss-head { text-align: center; margin-bottom: 6px; }
 .ss-head h1 { margin: 0; font-size: 36px; line-height: 1.1; }
 .ss-head p { margin: 4px 0 0; color: var(--muted); }
@@ -144,3 +144,31 @@ p { margin: 0; line-height: 1.4; }
 .ss-chip-file button { border: none; background: none; cursor: pointer; font-size: 12px; }
 .ss-composer { display: flex; align-items: flex-end; gap: 4px; padding: 10px; border-top: 2px solid var(--line); }
 .ss-composer textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 17px; color: inherit; border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; max-height: 120px; }
+
+/* ── Projekty ── */
+.ss-h2 { margin: 6px 0 0; font-size: 24px; }
+.ss-head.left { text-align: left; }
+.ss-link { background: none; border: none; color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; text-decoration: none; padding: 4px 0; align-self: flex-start; }
+.ss-projects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ss-project { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; background: var(--card); color: var(--ink); border: var(--border); border-radius: 22px; box-shadow: var(--shadow); padding: 12px 16px; font: inherit; cursor: pointer; transition: transform 0.15s var(--ease); }
+.ss-project:active { transform: translateY(2px); }
+.ss-project strong { display: block; font-size: 20px; }
+.ss-project small { display: block; color: var(--muted); font-size: 14px; }
+.ss-project .ss-tag { color: var(--ink); }
+.ss-project-thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 64px; height: 64px; flex: none; border-radius: 14px; overflow: hidden; background: #f6f3fb; place-items: center; font-size: 28px; }
+.ss-project-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.ss-project-thumbs img:only-child { grid-column: span 2; grid-row: span 2; }
+.ss-arrow { font-size: 28px; }
+.ss-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.ss-tabs button { flex: 1; white-space: nowrap; border: var(--border); background: #fff; color: var(--ink); border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 16px; cursor: pointer; transition: background 0.25s var(--ease); }
+.ss-tabs button.on { background: var(--ink); color: #fff; }
+.ss-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ss-file { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--line); border-radius: 18px; padding: 10px; background: var(--card); }
+.ss-file > img, .ss-file-icon { width: 88px; height: 88px; flex: none; object-fit: contain; border-radius: 12px; background: #f6f3fb; display: grid; place-items: center; font-size: 34px; }
+.ss-stack.tight { gap: 5px; }
+.ss-row.tight { gap: 6px; }
+.ss-name { word-break: break-word; }
+.ss-warn { color: #a3402a; font-size: 14px; line-height: 1.35; }
+.ss-quote { border-left: 3px solid var(--line); padding-left: 8px; color: var(--muted); white-space: pre-wrap; }
+.ss-textarea { font: inherit; font-size: 16px; color: var(--ink); padding: 10px 12px; border: var(--border); border-radius: 14px; background: #fff; width: 100%; resize: vertical; box-sizing: border-box; }
+.ss-analyza { white-space: pre-wrap; line-height: 1.45; }

@@ -79,7 +79,7 @@ export function Hodiny() {
       for (const s of all) rows.push([t.name, t.sub, skDate(s.start), skTime(s.start), skTime(s.end), String(Math.round((s.end - s.start) / 60000))])
     }
     const csv = rows.map((r) => r.map((c) => `"${c.replace(/ /g, ' ').replace(/"/g, '""')}"`).join(';')).join('\n')
-    download(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), `hodiny-${new Date().toISOString().slice(0, 10)}.csv`)
+    download(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), `hodiny-${new Date().toISOString().slice(0, 10)}.csv`, false)
   }
 
   return (
