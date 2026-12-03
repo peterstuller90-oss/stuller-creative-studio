@@ -30,7 +30,6 @@ export function ProjektDetail({ id }: { id: string }) {
       const [proj, rows] = await Promise.all([getProjekt(id), listSubory(id)])
       setP(proj); setFiles(rows)
       if (proj) setNote((n) => n ?? proj.poznamka)
-      if (proj) setAktivny(proj)
       const has = await Promise.all(rows.map((r) => local.has(r.id)))
       setHere(new Set(rows.filter((_, i) => has[i]).map((r) => r.id)))
     } catch (e) { setError((e as Error).message) }
@@ -40,6 +39,7 @@ export function ProjektDetail({ id }: { id: string }) {
   // Výstupy z nástrojov (tlačidlá „Stiahnuť“) sa ukladajú aj do tohto projektu.
   useEffect(() => {
     if (!p) return
+    setAktivny(p)
     onDownload((blob, name) => { saveVystup(p, blob, name).catch((e: Error) => setError('Výstup sa neuložil do projektu: ' + e.message)) })
     return () => { onDownload(null); setAktivny(null) }
   }, [p])

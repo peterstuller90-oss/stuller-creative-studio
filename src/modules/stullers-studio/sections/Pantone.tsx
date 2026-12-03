@@ -5,6 +5,7 @@ import { usePalette } from '../lib/palette'
 import { addFarba, getAktivny, listProjekty, type Projekt } from '../lib/projekty'
 import { nb } from '../lib/util'
 import { Icon } from './Icon'
+import { usePodklady } from '../lib/podklady'
 
 /** Vyberieš farbu a appka ukáže najbližšie Pantone farby (Delta E 2000) z našich farieb a nahraného zoznamu. */
 function Hladanie({ nase, onSave }: { nase: Farba[]; onSave: (f: Farba) => void }) {
@@ -15,6 +16,8 @@ function Hladanie({ nase, onSave }: { nase: Farba[]; onSave: (f: Farba) => void 
   const [projekty, setProjekty] = useState<Projekt[] | null>(null)
   const [ciel, setCiel] = useState('')
   const aktivny = getAktivny()
+  const { list: podklady } = usePodklady()
+  const zPodkladov = useMemo(() => [...new Set((podklady ?? []).flatMap((s) => s.tech.farby ?? []).map((c) => c.toLowerCase()))].slice(0, 24), [podklady])
 
   useEffect(() => {
     const on = () => setKniznica(loadKniznica())
@@ -57,6 +60,12 @@ function Hladanie({ nase, onSave }: { nase: Farba[]; onSave: (f: Farba) => void 
           <input value={text} onChange={(e) => typed(e.target.value)} placeholder="#c8102e" maxLength={7} />
         </label>
       </div>
+      {zPodkladov.length > 0 && (
+        <div className="ss-stack tight">
+          <small className="ss-muted">Farby z podkladov projektu, ťukni a nájdem Pantone:</small>
+          <div className="ss-row tight">{zPodkladov.map((c) => <button key={c} className={`ss-chip tap${c === hex ? ' on' : ''}`} style={{ background: c }} title={c} aria-label={c} onClick={() => pick(c)} />)}</div>
+        </div>
+      )}
       {!aktivny && projekty && projekty.length > 0 && (
         <label className="ss-field"><span>Pridávať do projektu</span>
           <select className="ss-select" value={ciel} onChange={(e) => setCiel(e.target.value)}>
