@@ -53,7 +53,7 @@ export async function describe(file: File): Promise<Attached> {
 }
 
 /** Vykoná jeden nástroj. Vracia text pre Clauda; chybu hodí ako výnimku. */
-function runTool(name: string, input: Record<string, unknown>, files: Attached[]): string {
+export function runTool(name: string, input: Record<string, unknown>, files: Attached[]): string {
   const file = (n: unknown, kinds: string[]) => {
     const f = files[Number(n) - 1]
     if (!f) throw new Error(`Súbor č. ${n} neexistuje. Priložené: ${files.length}.`)

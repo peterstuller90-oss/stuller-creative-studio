@@ -23,6 +23,8 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 - `supabase/` – SQL a Edge Functions jednotlivých modulov.
 
 ## Asistent v Stullers Studio (AI agent)
+
+**Príkazy bez AI (zadarmo):** tlačidlo 🎤 najprv skúsi pevné príkazy v `src/modules/stullers-studio/lib/prikazy.ts` (spusti čas X, pauza, pokračuj, ukonči, pridaj 30 minút na X, koľko hodín, otvor sekciu, pridaj Pantone kód #hex, s priloženým súborom animácia / separácie / tričko). Bežia v prehliadači, nič neposielajú na server. AI sa volá len pri vete, ktorej príkazy nerozumejú, a bez `ANTHROPIC_API_KEY` vtedy asistent ukáže zoznam príkazov.
 - V Stullers Studio je v rohu tlačidlo 🎤. Peter píše alebo diktuje, čo z čoho spraviť, prikladá súbory (systémový výber, teda aj iCloud Drive a Google Drive) a asistent pripraví animáciu, mockup alebo separácie, pustí stopky na hodinách, pridá Pantone farbu. Odpovedať vie aj nahlas.
 - Agent = Claude v slučke s nástrojmi. Slučka beží v prehliadači (`src/modules/stullers-studio/lib/agent.ts`), lebo tam sú súbory aj dáta appky. Edge Function `asistent` (`supabase/asistent/functions/asistent`) drží kľúč `ANTHROPIC_API_KEY`, pokyny a zoznam nástrojov a robí jedno kolo naraz. Používať ju smie iba rodič.
 - Nový nástroj: popis v `TOOLS` vo funkcii a vykonanie v `runTool` v `lib/agent.ts`. Sekcie dostávajú prácu cez `lib/jobs.ts`. Nasadenie funkcie: `supabase functions deploy asistent`.
