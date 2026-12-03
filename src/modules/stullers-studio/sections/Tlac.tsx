@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { usePalette } from '../lib/palette'
 import { clamp, onJob, type SepJob } from '../lib/jobs'
+import { OBRAZOK } from '../lib/podklady'
+import { Zdroj } from './Zdroj'
 import { STANDARDS } from '../lib/standards'
 import { canvasBlob, download, hexToRgb, loadImage, nb, rgbToHex, slug } from '../lib/util'
 
@@ -178,10 +180,12 @@ function Separations() {
   return (
     <div className="ss-stack">
       <p className="ss-muted">{nb('Nahraj obrázok (PNG alebo JPG). Appka ho rozdelí na farby a pre každú farbu pripraví čiernobiely film s registračnými krížikmi. Najlepšie fungujú ilustrácie s plnými farbami.')}</p>
-      <label className="ss-drop">
-        <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => open(e.target.files?.[0])} />
-        {img ? <img src={img.src} alt="" /> : <span>Vybrať obrázok</span>}
-      </label>
+      <Zdroj filter={OBRAZOK} accept="image/png,image/jpeg,image/webp" onFile={(f) => void open(f)} title="Obrázok z podkladov">
+        <label className="ss-drop">
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => open(e.target.files?.[0])} />
+          {img ? <img src={img.src} alt="" /> : <span>Vybrať obrázok</span>}
+        </label>
+      </Zdroj>
 
       {img && (
         <div className="ss-card">

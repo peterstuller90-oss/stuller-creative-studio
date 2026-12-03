@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { readPsdFile, readSvg, type LayerDoc } from '../lib/layers'
 import { FORMATS, canvasBlob, download, ease, nb, slug } from '../lib/util'
 import { clamp, onJob, type AnimJob } from '../lib/jobs'
+import { PSD, SVG } from '../lib/podklady'
+import { Zdroj } from './Zdroj'
 import { FormatPicker } from './FormatPicker'
 
 /** Animation from a vector (SVG) or a Photoshop file (PSD): each layer gets its own entrance. */
@@ -169,10 +171,12 @@ export function Animacia({ source }: { source: 'svg' | 'psd' }) {
       <p className="ss-muted">{source === 'svg'
         ? nb('Nahraj SVG z Illustratora (Súbor › Exportovať › SVG). Každá vrstva alebo skupina sa hýbe zvlášť.')
         : nb('Nahraj PSD. Každá vrstva alebo skupina na najvyššej úrovni sa hýbe zvlášť. Režimy prelínania vrstiev sa zatiaľ neprenášajú.')}</p>
-      <label className="ss-drop">
-        <input type="file" accept={source === 'svg' ? '.svg,image/svg+xml' : '.psd,image/vnd.adobe.photoshop'} onChange={(e) => open(e.target.files?.[0])} />
-        <span>{doc ? `${fileName} · ${doc.layers.length} vrstiev · vybrať iný súbor` : source === 'svg' ? 'Vybrať SVG' : 'Vybrať PSD'}</span>
-      </label>
+      <Zdroj filter={source === 'svg' ? SVG : PSD} accept={source === 'svg' ? '.svg,image/svg+xml' : '.psd,image/vnd.adobe.photoshop'} onFile={(f) => void open(f)} title={source === 'svg' ? 'SVG z podkladov' : 'PSD z podkladov'}>
+        <label className="ss-drop">
+          <input type="file" accept={source === 'svg' ? '.svg,image/svg+xml' : '.psd,image/vnd.adobe.photoshop'} onChange={(e) => open(e.target.files?.[0])} />
+          <span>{doc ? `${fileName} · ${doc.layers.length} vrstiev · vybrať iný súbor` : source === 'svg' ? 'Vybrať SVG' : 'Vybrať PSD'}</span>
+        </label>
+      </Zdroj>
       {error && <p className="ss-error">{error}</p>}
 
       {doc && (
