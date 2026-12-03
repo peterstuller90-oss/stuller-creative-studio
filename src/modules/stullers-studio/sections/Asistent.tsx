@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type Anthropic from '@anthropic-ai/sdk'
 import { describe, runAgent, thumbnail, type Attached, type Msg } from '../lib/agent'
+import { command, HELP } from '../lib/prikazy'
 import { load, save } from '../lib/util'
 
 /**
@@ -19,16 +20,17 @@ const STEP: Record<string, string> = {
 }
 const PREPARES = new Set(['priprav_animaciu', 'priprav_mockup', 'priprav_separacie', 'otvor_sekciu'])
 const ERRORS: Record<string, string> = {
-  chyba_kluc: 'Asistentovi chýba kľúč k AI (ANTHROPIC_API_KEY v Supabase).',
+  chyba_kluc: 'Tomuto bez AI nerozumiem. Viem tieto príkazy:\n• ' + HELP.join('\n• ') + '\n\nZložitejšie zadania mi povedz v appke Claude.',
   odmietnute: 'Na toto asistent neodpovie.',
   len_rodicia: 'Asistent je zatiaľ iba pre rodičov.',
 }
 const IDEAS = [
-  'Z tohto SVG sprav animáciu na IG story, prvky nech prídu zdola',
-  'Daj tento návrh na fotku trička',
-  'Priprav separácie na sieťotlač, 3 farby, tmavé tričko',
-  'Pusti stopky na Divotraily, logo',
-  'Koľko hodín som tento týždeň robil a na čom?',
+  'Spusti čas Divotraily, logo',
+  'Pauza',
+  'Pokračuj',
+  'Koľko hodín som robil?',
+  'Sprav animáciu na IG story, prvky zdola',
+  'Otvor mockupy',
 ]
 
 type Recognition = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null }
@@ -74,6 +76,18 @@ export function Asistent() {
     const msg = raw.trim()
     if ((!msg && !pending.length) || busy) return
     const all = [...files, ...pending]
+
+    // Najprv jednoduché príkazy bez AI: zadarmo a hneď.
+    let local: ReturnType<typeof command> = null
+    try { local = msg ? command(msg, all) : null } catch (e) { local = { tool: '', text: (e as Error).message } }
+    if (local) {
+      const shown = [msg, ...pending.map((a) => `📎 ${a.file.name}`)].filter(Boolean).join('\n')
+      setLines((l) => [...l, { role: 'user', text: shown }, { role: 'assistant', text: local.text, steps: local.tool ? [local.tool] : [] }])
+      setFiles(all); setPending([]); setText('')
+      if (PREPARES.has(local.tool)) setSmall(true)
+      if (voice) speak(local.text)
+      return
+    }
     const content: Anthropic.ContentBlockParam[] = []
     for (const [i, a] of pending.entries()) {
       const n = files.length + i + 1
@@ -142,7 +156,7 @@ export function Asistent() {
         <div className="ss-chat-body">
           {lines.length === 0 && (
             <div className="ss-stack">
-              <p className="ss-muted">Povedz alebo napíš, čo z čoho mám spraviť. Súbor pridáš cez 📎 (aj z iCloudu alebo Google Drive).</p>
+              <p className="ss-muted">Povedz alebo napíš príkaz, napríklad tieto. Súbor pridáš cez 📎 (aj z iCloudu alebo Google Drive).</p>
               {IDEAS.map((i) => <button key={i} className="ss-idea" onClick={() => setText(i)}>{i}</button>)}
             </div>
           )}
