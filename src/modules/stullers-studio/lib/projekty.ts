@@ -9,7 +9,8 @@ import { slug } from './util'
  * výstupy sa navyše stiahnu (v Safari do nastaveného priečinka, napríklad iCloud Drive / Stullers Projekty).
  */
 
-export interface Projekt { id: string; nazov: string; klient: string; poznamka: string; analyza: string; archiv: boolean; created_at: string; updated_at: string }
+export interface FarbaProjektu { code: string; hex: string }
+export interface Projekt { id: string; nazov: string; klient: string; poznamka: string; analyza: string; archiv: boolean; farby?: FarbaProjektu[]; created_at: string; updated_at: string }
 export type DruhSuboru = 'podklad' | 'vystup' | 'web'
 export interface Subor { id: string; projekt_id: string; druh: DruhSuboru; nazov: string; typ: string; velkost: number; tech: Partial<Tech>; nahlad: string | null; created_at: string }
 
@@ -34,7 +35,7 @@ export async function createProjekt(nazov: string, klient: string, poznamka = ''
   return data as Projekt
 }
 
-export async function updateProjekt(id: string, patch: Partial<Pick<Projekt, 'nazov' | 'klient' | 'poznamka' | 'analyza' | 'archiv'>>) {
+export async function updateProjekt(id: string, patch: Partial<Pick<Projekt, 'nazov' | 'klient' | 'poznamka' | 'analyza' | 'archiv' | 'farby'>>) {
   const { error } = await supabase.from('studio_projekty').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id)
   fail(error)
 }
@@ -103,6 +104,17 @@ export async function saveWebSize(p: Projekt, zdroj: Subor): Promise<{ row: Subo
   const nazov = zdroj.nazov.replace(/\.[^.]+$/, '') + '-web.jpg'
   const thumb = await nahladVystupu(blob)
   return { row: await addRow(p.id, 'web', blob, nazov, { zhrnutie: `JPEG · ${mb(blob.size)}` }, thumb), blob }
+}
+
+/** Pridá farbu do projektu (bez duplicít). Vracia nový zoznam farieb. */
+export async function addFarba(id: string, f: FarbaProjektu): Promise<FarbaProjektu[]> {
+  const p = await getProjekt(id)
+  if (!p) throw new Error('Projekt sa nenašiel.')
+  const farby = [...(p.farby ?? []).filter((x) => x.code !== f.code), f]
+  await updateProjekt(id, { farby })
+  if (aktivny?.id === id) aktivny = { ...aktivny, farby }
+  window.dispatchEvent(new Event(SUBORY_EVENT))
+  return farby
 }
 
 // ───────── Aktívny projekt: kam idú výstupy z nástrojov ─────────

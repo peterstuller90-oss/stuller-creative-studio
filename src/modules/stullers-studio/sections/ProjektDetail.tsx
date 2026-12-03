@@ -218,6 +218,24 @@ function Analyza({ p, podklady, note, setNote }: { p: Projekt; podklady: Subor[]
       </div>
 
       <div className="ss-card">
+        <strong className="ss-row tight"><Icon name="pantone" size={20} />Farby projektu</strong>
+        {(p.farby ?? []).length ? (
+          <ul className="ss-swatches">
+            {(p.farby ?? []).map((f) => (
+              <li key={f.code}>
+                <span className="ss-chip" style={{ background: f.hex }} />
+                <div className="ss-grow"><strong>{f.code}</strong><small className="ss-muted">{f.hex}</small></div>
+                <button className="ss-btn sm ghost" aria-label="Odobrať" onClick={() => {
+                  const farby = (p.farby ?? []).filter((x) => x.code !== f.code)
+                  updateProjekt(p.id, { farby }).then(() => { p.farby = farby; window.dispatchEvent(new Event('stullers-studio-subory')) }).catch(() => {})
+                }}><Icon name="zavriet" size={16} /></button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="ss-muted">{nb('Zatiaľ žiadne. V Nástrojoch → Pantone vyber farbu a daj „Do projektu“.')}</p>}
+      </div>
+
+      <div className="ss-card">
         <strong className="ss-row tight"><Icon name="tlac" size={20} />Technická kontrola</strong>
         {!podklady.length && <p className="ss-muted">Najprv pridaj podklady.</p>}
         {podklady.length > 0 && <p>{Object.entries(counts).map(([k, n]) => `${DRUH[k] ?? k}: ${n}`).join(' · ')}</p>}
