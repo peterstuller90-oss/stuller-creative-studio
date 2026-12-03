@@ -11,8 +11,10 @@ export function Section({ id, title, note, icon, children, open }: { id: string;
     <details className="ss-section" id={`ss-${id}`} open={open}>
       <summary>
         <span className="ss-tile"><Icon name={icon} /></span>
-        <span className="ss-grow">{title}</span>
-        <small>{note}</small>
+        <span className="ss-sum">
+          <span className="ss-sum-title">{title}</span>
+          <small>{note}</small>
+        </span>
       </summary>
       <div className="ss-body">{children}</div>
     </details>
