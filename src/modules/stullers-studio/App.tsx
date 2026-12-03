@@ -1,26 +1,18 @@
-import type { ReactNode } from 'react'
-import { Animacia } from './sections/Animacia'
+import { useEffect, useState } from 'react'
 import { Asistent } from './sections/Asistent'
 import { Hodiny } from './sections/Hodiny'
-import { Mockupy } from './sections/Mockupy'
-import { Pantone } from './sections/Pantone'
-import { Tlac } from './sections/Tlac'
+import { Nastroje, Section } from './sections/Section'
+import { Projekty } from './sections/Projekty'
+import { ProjektDetail } from './sections/ProjektDetail'
 import { nb } from './lib/util'
 import './index.css'
 
-/** Stullers studio: work tools for Štullers projects. Every section starts folded. */
+/**
+ * Stullers studio: hlavné menu sú projekty. V projekte sú podklady, analýza, nástroje a výstupy.
+ * Nástroje bez projektu sú v „Rýchly nástroj“. Adresa: #/stullers-studio/p/<id> otvorí projekt.
+ */
 
-function Section({ id, title, note, children }: { id: string; title: string; note: string; children: ReactNode }) {
-  return (
-    <details className="ss-section" id={`ss-${id}`}>
-      <summary>
-        <span className="ss-grow">{title}</span>
-        <small>{note}</small>
-      </summary>
-      <div className="ss-body">{children}</div>
-    </details>
-  )
-}
+const projektId = () => /^#\/stullers-studio\/p\/([0-9a-f-]{36})/.exec(location.hash)?.[1] ?? null
 
 function Soon({ text, steps }: { text: string; steps: string[] }) {
   return (
@@ -32,19 +24,46 @@ function Soon({ text, steps }: { text: string; steps: string[] }) {
 }
 
 export default function App() {
+  const [id, setId] = useState(projektId)
+  useEffect(() => {
+    const on = () => setId(projektId())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  useEffect(() => { window.scrollTo(0, 0) }, [id])
+
+  if (id) {
+    return (
+      <main className="ss-page">
+        <ProjektDetail id={id} key={id} />
+        <Asistent />
+      </main>
+    )
+  }
+
   return (
     <main className="ss-page">
       <header className="ss-head">
         <h1>Stullers studio</h1>
-        <p>{nb('Príprava do tlače, animácie, mockupy a čas na projektoch')}</p>
+        <p>{nb('Tvoje projekty: podklady, analýza, nástroje a výstupy na jednom mieste')}</p>
       </header>
 
+      <Projekty />
+
+      <h2 className="ss-h2">Ďalšie</h2>
       <Section id="hodiny" title="Rátanie hodín" note="čas na projektoch"><Hodiny /></Section>
-      <Section id="tlac" title="Príprava do tlače" note="separácie, štandardy EÚ"><Tlac /></Section>
-      <Section id="pantone" title="Pantone" note="naše farby"><Pantone /></Section>
-      <Section id="animacia-svg" title="Animácia z vektoru" note="SVG → video"><Animacia source="svg" /></Section>
-      <Section id="animacia-psd" title="Animácia z PSD" note="PSD → video"><Animacia source="psd" /></Section>
-      <Section id="mockupy" title="Mockupy" note="návrh na fotke"><Mockupy /></Section>
+      <Section id="rychly" title="Rýchly nástroj" note="bez projektu">
+        <div className="ss-stack">
+          <p className="ss-muted">{nb('Na rýchle veci, pri ktorých netreba zakladať projekt. Výstupy sa iba stiahnu.')}</p>
+          <Nastroje />
+        </div>
+      </Section>
+      <Section id="ponuky" title="Ponuky" note="cenové ponuky a zmluvy">
+        <div className="ss-stack">
+          <p>{nb('Ponuky s licenciami a zmluvou sú v samostatnej appke Ponuky.')}</p>
+          <a className="ss-btn" href="#/ponuky">Otvoriť Ponuky</a>
+        </div>
+      </Section>
       <Section id="web" title="Upload na web" note="pripravujeme">
         <Soon
           text="Web stullerscreative.com ešte nie je spustený, preto zatiaľ len plán:"
@@ -64,12 +83,6 @@ export default function App() {
             'Z objednávky sa dá jedným ťuknutím spraviť ponuka v Ponukách.',
           ]}
         />
-      </Section>
-      <Section id="ponuky" title="Ponuky" note="cenové ponuky a zmluvy">
-        <div className="ss-stack">
-          <p>{nb('Ponuky s licenciami a zmluvou sú v samostatnej appke Ponuky.')}</p>
-          <a className="ss-btn" href="#/ponuky">Otvoriť Ponuky</a>
-        </div>
       </Section>
       <Asistent />
     </main>
