@@ -3,6 +3,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { describe, runAgent, thumbnail, type Attached, type Msg } from '../lib/agent'
 import { command, HELP } from '../lib/prikazy'
 import { load, save } from '../lib/util'
+import { Icon } from './Icon'
 
 /**
  * Plávajúce tlačidlo s asistentom: rozhovor odkiaľkoľvek v Stullers Studio.
@@ -139,7 +140,7 @@ export function Asistent() {
   }
 
   if (!open) {
-    return <button className="ss-fab" onClick={() => setOpen(true)} aria-label="Asistent">🎤</button>
+    return <button className="ss-fab" onClick={() => setOpen(true)} aria-label="Asistent"><Icon name="mic" size={28} /></button>
   }
 
   return (
@@ -149,7 +150,7 @@ export function Asistent() {
         <button className={`ss-icon${voice ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); setVoice(!voice); if (voice) speechSynthesis?.cancel() }} aria-label="Odpovede nahlas" title="Odpovede nahlas">{voice ? '🔊' : '🔈'}</button>
         {!small && lines.length > 0 && <button className="ss-icon" onClick={reset} aria-label="Nový rozhovor" title="Nový rozhovor">↺</button>}
         <button className="ss-icon" onClick={(e) => { e.stopPropagation(); setSmall(!small) }} aria-label={small ? 'Zväčšiť' : 'Zmenšiť'}>{small ? '▴' : '▾'}</button>
-        <button className="ss-icon" onClick={(e) => { e.stopPropagation(); setOpen(false); setSmall(false) }} aria-label="Zavrieť">✕</button>
+        <button className="ss-icon" onClick={(e) => { e.stopPropagation(); setOpen(false); setSmall(false) }} aria-label="Zavrieť"><Icon name="zavriet" size={18} /></button>
       </header>
 
       {!small && (
@@ -189,11 +190,11 @@ export function Asistent() {
           )}
           <form className="ss-composer" onSubmit={(e) => { e.preventDefault(); void send(text) }}>
             <label className="ss-icon big" aria-label="Pridať súbor">
-              📎<input type="file" multiple accept="image/*,.svg,.psd" onChange={(e) => { void attach(e.target.files); e.target.value = '' }} hidden />
+              <Icon name="podklady" size={22} /><input type="file" multiple accept="image/*,.svg,.psd" onChange={(e) => { void attach(e.target.files); e.target.value = '' }} hidden />
             </label>
             <textarea value={text} rows={1} placeholder={listening ? 'Počúvam…' : 'Napíš alebo povedz…'} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(text) } }} />
-            <button type="button" className={`ss-icon big${listening ? ' rec' : ''}`} onClick={mic} aria-label="Hovoriť">🎤</button>
+            <button type="button" className={`ss-icon big${listening ? ' rec' : ''}`} onClick={mic} aria-label="Hovoriť"><Icon name="mic" size={22} /></button>
             <button className="ss-icon big send" disabled={busy || (!text.trim() && !pending.length)} aria-label="Poslať">↑</button>
           </form>
         </>

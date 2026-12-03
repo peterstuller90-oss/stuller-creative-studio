@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { createProjekt, listProjekty, type Projekt } from '../lib/projekty'
 import { nb, skDate } from '../lib/util'
+import { Icon } from './Icon'
 
 /** Zoznam projektov (hlavné menu) a založenie nového. */
 
@@ -51,7 +52,7 @@ export function Projekty() {
     <section className="ss-stack">
       <div className="ss-row">
         <h2 className="ss-h2 ss-grow">Projekty</h2>
-        {!adding && <button className="ss-btn" onClick={() => setAdding(true)}>+ Nový projekt</button>}
+        {!adding && <button className="ss-btn" onClick={() => setAdding(true)}><Icon name="plus" size={20} />Nový projekt</button>}
       </div>
 
       {adding && (
@@ -81,20 +82,20 @@ export function Projekty() {
             <button className="ss-project" onClick={() => open(p.id)}>
               <div className="ss-project-thumbs">
                 {(thumbs[p.id] ?? []).map((t, i) => <img key={i} src={t} alt="" />)}
-                {!(thumbs[p.id] ?? []).length && <span>📁</span>}
+                {!(thumbs[p.id] ?? []).length && <Icon name="projekt" size={30} />}
               </div>
               <div className="ss-grow">
                 <strong>{p.nazov}</strong>
                 <small>{[p.klient, `upravené ${skDate(new Date(p.updated_at))}`].filter(Boolean).join(' · ')}</small>
                 {p.analyza && <small className="ss-tag">analýza ✓</small>}
               </div>
-              <span className="ss-arrow">›</span>
+              <Icon name="dalej" className="ss-arrow" />
             </button>
           </li>
         ))}
       </ul>
       {list && list.some((p) => p.archiv) && (
-        <button className="ss-link" onClick={() => setArchiv(!archiv)}>{archiv ? '‹ Späť na projekty' : 'Archív'}</button>
+        <button className="ss-link" onClick={() => setArchiv(!archiv)}>{archiv ? <><Icon name="spat" size={18} />Späť na projekty</> : <><Icon name="archiv" size={18} />Archív</>}</button>
       )}
     </section>
   )
