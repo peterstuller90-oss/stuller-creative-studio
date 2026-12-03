@@ -10,7 +10,7 @@
 //   Stullers Home   – pozrie rodinu a úlohy, pridelí úlohu, vytvorí vlastnú úlohu
 //   Ponuky          – pozrie cenové ponuky a cenník (iba čítanie)
 //   Slovina, Matika, Anglina – pozrie, ako sa Otovi a Dite darí (iba čítanie)
-//   Grafické appky (Handrbolka, Atelier, Social, Hudy) bežia v prehliadači, tam agent napíše texty
+//   Grafické appky (Stullers Studio, Handrbolka, Atelier, Social, Hudy) bežia v prehliadači, tam agent napíše texty
 //   a ponúkne tlačidlo na otvorenie appky.
 //
 // Bezpečnosť: každý nástroj beží s prihlásením toho, kto píše (jeho JWT), nie s admin kľúčom.
@@ -38,6 +38,7 @@ const MAX_KROKOV = 10;
 const APPKY = [
   { id: "home", nazov: "Stullers Home", co: "rodinné úlohy, body a levely" },
   { id: "ponuky", nazov: "Ponuky", co: "cenové ponuky a zmluvy" },
+  { id: "stullers-studio", nazov: "Stullers Studio", co: "príprava do tlače, Pantone, animácie, mockupy, rátanie hodín" },
   { id: "handrbolka", nazov: "Handrbolka Studio", co: "posty, plagáty a intro videá" },
   { id: "atelier", nazov: "Atelier Studio", co: "grafika pre Atelier Handrbolka" },
   { id: "social", nazov: "Stullers Social", co: "stories, carousel a mockupy z ilustrácie" },
