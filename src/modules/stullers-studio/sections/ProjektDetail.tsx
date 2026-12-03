@@ -7,11 +7,12 @@ import {
 } from '../lib/projekty'
 import { download, dur, nb, onDownload, skDate } from '../lib/util'
 import { Nastroje } from './Section'
+import { Icon, type IconName } from './Icon'
 
 /** Jeden projekt: podklady → analýza → nástroje → výstupy. */
 
 type Tab = 'podklady' | 'analyza' | 'nastroje' | 'vystupy'
-const TABS: [Tab, string][] = [['podklady', 'Podklady'], ['analyza', 'Analýza'], ['nastroje', 'Nástroje'], ['vystupy', 'Výstupy']]
+const TABS: [Tab, string, IconName][] = [['podklady', 'Podklady', 'podklady'], ['analyza', 'Analýza', 'analyza'], ['nastroje', 'Nástroje', 'nastroje'], ['vystupy', 'Výstupy', 'vystupy']]
 const DRUH: Record<string, string> = { vektor: 'Vektor', psd: 'PSD', obrazok: 'Fotka / obrázok', pdf: 'PDF / AI', text: 'Informácie', video: 'Video', iny: 'Iné' }
 
 export function ProjektDetail({ id }: { id: string }) {
@@ -54,7 +55,7 @@ export function ProjektDetail({ id }: { id: string }) {
   const podklady = files.filter((f) => f.druh === 'podklad')
   const vystupy = files.filter((f) => f.druh !== 'podklad')
 
-  if (error && !p) return <div className="ss-stack"><a className="ss-link" href="#/stullers-studio">‹ Projekty</a><p className="ss-error">{error}</p></div>
+  if (error && !p) return <div className="ss-stack"><a className="ss-link" href="#/stullers-studio"><Icon name="spat" size={18} />Projekty</a><p className="ss-error">{error}</p></div>
   if (!p) return <p className="ss-muted">Načítavam projekt…</p>
 
   const task = loadHodiny().tasks.find((t) => !t.done && t.name.trim().toLowerCase() === p.nazov.trim().toLowerCase())
@@ -105,10 +106,10 @@ export function ProjektDetail({ id }: { id: string }) {
   return (
     <div className="ss-stack">
       <div className="ss-row">
-        <a className="ss-link" href="#/stullers-studio">‹ Projekty</a>
+        <a className="ss-link" href="#/stullers-studio"><Icon name="spat" size={18} />Projekty</a>
         <span className="ss-grow" />
         <button className={`ss-btn sm${running ? '' : ' ghost'}`} onClick={timer}>
-          {running ? `⏸ ${dur(spent(task!, now))}` : task ? `▶ Pokračovať (${dur(spent(task, now))})` : '▶ Pustiť čas'}
+          <Icon name={running ? 'pauza' : 'play'} size={17} />{running ? dur(spent(task!, now)) : task ? `Pokračovať (${dur(spent(task, now))})` : 'Pustiť čas'}
         </button>
       </div>
       <header className="ss-head left">
@@ -117,9 +118,9 @@ export function ProjektDetail({ id }: { id: string }) {
       </header>
 
       <nav className="ss-tabs">
-        {TABS.map(([t, label]) => (
+        {TABS.map(([t, label, ic]) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {label}{t === 'podklady' && podklady.length ? ` ${podklady.length}` : ''}{t === 'vystupy' && vystupy.length ? ` ${vystupy.length}` : ''}
+            <Icon name={ic} size={19} />{label}{t === 'podklady' && podklady.length ? ` ${podklady.length}` : ''}{t === 'vystupy' && vystupy.length ? ` ${vystupy.length}` : ''}
           </button>
         ))}
       </nav>
@@ -129,13 +130,13 @@ export function ProjektDetail({ id }: { id: string }) {
         <div className="ss-stack">
           <label className="ss-drop">
             <input type="file" multiple onChange={(e) => { void upload(e.target.files); e.target.value = '' }} />
-            <span>{uploading ? `Nahrávam a analyzujem… (${uploading})` : nb('📎 Pridaj podklady: vektory, fotky, produkty, PSD, texty so zadaním. Aj z iCloudu.')}</span>
+            <span className="ss-drop-in"><Icon name={uploading ? 'analyza' : 'podklady'} size={30} className={uploading ? 'ss-spin' : ''} />{uploading ? `Nahrávam a analyzujem… (${uploading})` : nb('Pridaj podklady: vektory, fotky, produkty, PSD, texty so zadaním. Aj z iCloudu.')}</span>
           </label>
           {!podklady.length && <p className="ss-muted">{nb('Po nahratí ti každý súbor hneď skontrolujem: rozmery, rozlíšenie pre tlač, farby, text v krivkách, obrysy.')}</p>}
           <ul className="ss-files">
             {podklady.map((s) => (
               <li key={s.id} className="ss-file">
-                {s.nahlad ? <img src={s.nahlad} alt="" /> : <div className="ss-file-icon">{s.tech.druh === 'text' ? '📝' : '📄'}</div>}
+                {s.nahlad ? <img src={s.nahlad} alt="" /> : <div className="ss-file-icon"><Icon name={s.tech.druh === 'text' ? 'text' : 'ponuky'} size={34} /></div>}
                 <div className="ss-grow ss-stack tight">
                   <strong className="ss-name">{s.nazov}</strong>
                   <small className="ss-muted">{DRUH[s.tech.druh ?? 'iny']} · {s.tech.zhrnutie}{here.has(s.id) ? '' : ' · v inom zariadení'}</small>
@@ -153,7 +154,7 @@ export function ProjektDetail({ id }: { id: string }) {
                       <button className="ss-btn sm ghost" onClick={() => void tool(s, (file) => ({ target: 'mockupy', photo: file }))}>Ako fotka</button>
                       <button className="ss-btn sm ghost" onClick={() => void tool(s, (file) => ({ target: 'separacie', file }))}>Separácie</button>
                     </>}
-                    <button className="ss-btn sm ghost" onClick={() => void remove(s)} aria-label="Odstrániť">✕</button>
+                    <button className="ss-btn sm ghost" onClick={() => void remove(s)} aria-label="Odstrániť"><Icon name="zavriet" size={16} /></button>
                   </div>
                 </div>
               </li>
@@ -177,14 +178,14 @@ export function ProjektDetail({ id }: { id: string }) {
           <ul className="ss-files">
             {vystupy.map((s) => (
               <li key={s.id} className="ss-file">
-                {s.nahlad ? <img src={s.nahlad} alt="" /> : <div className="ss-file-icon">🎞️</div>}
+                {s.nahlad ? <img src={s.nahlad} alt="" /> : <div className="ss-file-icon"><Icon name="video" size={34} /></div>}
                 <div className="ss-grow ss-stack tight">
                   <strong className="ss-name">{s.nazov}</strong>
                   <small className="ss-muted">{s.druh === 'web' ? 'web size · ' : ''}{s.tech.zhrnutie} · {skDate(new Date(s.created_at))}{here.has(s.id) ? '' : ' · v inom zariadení'}</small>
                   <div className="ss-row tight">
                     {here.has(s.id) && <button className="ss-btn sm" onClick={() => void again(s)}>Stiahnuť</button>}
                     {s.druh === 'vystup' && s.typ.startsWith('image/') && here.has(s.id) && <button className="ss-btn sm ghost" onClick={() => void web(s)}>Sprav náhľad (web size)</button>}
-                    <button className="ss-btn sm ghost" onClick={() => void remove(s)} aria-label="Odstrániť">✕</button>
+                    <button className="ss-btn sm ghost" onClick={() => void remove(s)} aria-label="Odstrániť"><Icon name="zavriet" size={16} /></button>
                   </div>
                 </div>
               </li>
@@ -209,7 +210,7 @@ function Analyza({ p, podklady, note, setNote }: { p: Projekt; podklady: Subor[]
   return (
     <div className="ss-stack">
       <div className="ss-card">
-        <strong>Zadanie a poznámky</strong>
+        <strong className="ss-row tight"><Icon name="text" size={20} />Zadanie a poznámky</strong>
         <textarea className="ss-textarea" rows={4} value={note} placeholder="Čo klient chce, termín, rozmery, kde sa to použije…"
           onChange={(e) => { setNote(e.target.value); setSaved(false) }}
           onBlur={() => { if (note !== p.poznamka) updateProjekt(p.id, { poznamka: note }).then(() => { p.poznamka = note; setSaved(true) }).catch(() => {}) }} />
@@ -217,7 +218,7 @@ function Analyza({ p, podklady, note, setNote }: { p: Projekt; podklady: Subor[]
       </div>
 
       <div className="ss-card">
-        <strong>Technická kontrola</strong>
+        <strong className="ss-row tight"><Icon name="tlac" size={20} />Technická kontrola</strong>
         {!podklady.length && <p className="ss-muted">Najprv pridaj podklady.</p>}
         {podklady.length > 0 && <p>{Object.entries(counts).map(([k, n]) => `${DRUH[k] ?? k}: ${n}`).join(' · ')}</p>}
         {warnings.length ? (
@@ -226,7 +227,7 @@ function Analyza({ p, podklady, note, setNote }: { p: Projekt; podklady: Subor[]
       </div>
 
       <div className="ss-card">
-        <strong>Obsahová analýza</strong>
+        <strong className="ss-row tight"><Icon name="analyza" size={20} />Obsahová analýza</strong>
         {p.analyza
           ? <div className="ss-analyza">{p.analyza}</div>
           : <p className="ss-muted">{nb(`Napíš mi v appke Claude „analyzuj projekt ${p.nazov}“. Pozriem si podklady a náhľady, zhodnotím ich a navrhnem, čo z nich spraviť. Analýza sa objaví tu.`)}</p>}
@@ -251,7 +252,7 @@ function Mail({ p, web }: { p: Projekt; web: Subor[] }) {
   ].join('\n'))
   return (
     <div className="ss-card">
-      <strong>Mail na kontrolu</strong>
+      <strong className="ss-row tight"><Icon name="mail" size={20} />Mail na kontrolu</strong>
       <textarea className="ss-textarea" rows={9} defaultValue={text} id="ss-mail" />
       <div className="ss-row">
         <button className="ss-btn sm" onClick={() => {

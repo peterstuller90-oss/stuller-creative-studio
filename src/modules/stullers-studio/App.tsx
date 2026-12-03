@@ -5,6 +5,7 @@ import { Nastroje, Section } from './sections/Section'
 import { Projekty } from './sections/Projekty'
 import { ProjektDetail } from './sections/ProjektDetail'
 import { nb } from './lib/util'
+import { useFold } from './lib/fold'
 import './index.css'
 
 /**
@@ -24,6 +25,7 @@ function Soon({ text, steps }: { text: string; steps: string[] }) {
 }
 
 export default function App() {
+  useFold()
   const [id, setId] = useState(projektId)
   useEffect(() => {
     const on = () => setId(projektId())
@@ -51,20 +53,20 @@ export default function App() {
       <Projekty />
 
       <h2 className="ss-h2">Ďalšie</h2>
-      <Section id="hodiny" title="Rátanie hodín" note="čas na projektoch"><Hodiny /></Section>
-      <Section id="rychly" title="Rýchly nástroj" note="bez projektu">
+      <Section id="hodiny" icon="hodiny" title="Rátanie hodín" note="čas na projektoch"><Hodiny /></Section>
+      <Section id="rychly" icon="rychly" title="Rýchly nástroj" note="bez projektu">
         <div className="ss-stack">
           <p className="ss-muted">{nb('Na rýchle veci, pri ktorých netreba zakladať projekt. Výstupy sa iba stiahnu.')}</p>
           <Nastroje />
         </div>
       </Section>
-      <Section id="ponuky" title="Ponuky" note="cenové ponuky a zmluvy">
+      <Section id="ponuky" icon="ponuky" title="Ponuky" note="cenové ponuky a zmluvy">
         <div className="ss-stack">
           <p>{nb('Ponuky s licenciami a zmluvou sú v samostatnej appke Ponuky.')}</p>
           <a className="ss-btn" href="#/ponuky">Otvoriť Ponuky</a>
         </div>
       </Section>
-      <Section id="web" title="Upload na web" note="pripravujeme">
+      <Section id="web" icon="web" title="Upload na web" note="pripravujeme">
         <Soon
           text="Web stullerscreative.com ešte nie je spustený, preto zatiaľ len plán:"
           steps={[
@@ -74,7 +76,7 @@ export default function App() {
           ]}
         />
       </Section>
-      <Section id="eshop" title="Objednávky z eshopu" note="pripravujeme">
+      <Section id="eshop" icon="eshop" title="Objednávky z eshopu" note="pripravujeme">
         <Soon
           text="Objednávky z eshopu na stullerscreative.com sa budú zobrazovať tu. Plán:"
           steps={[
