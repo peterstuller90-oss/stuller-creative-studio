@@ -214,3 +214,16 @@ p { margin: 0; line-height: 1.4; }
   .ss-section .ss-section .ss-body { padding: 0 10px 12px; }
   .ss-fab { width: 54px; height: 54px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); }
 }
+
+/* ── Hľadanie najbližšej Pantone ── */
+.ss-picker { width: 64px; height: 64px; flex: none; border: var(--border); border-radius: 16px; padding: 3px; background: #fff; cursor: pointer; }
+.ss-select { font: inherit; font-size: 17px; color: var(--ink); padding: 9px 12px; border: var(--border); border-radius: 14px; background: #fff; width: 100%; }
+.ss-matches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ss-matches li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px 10px; border: 2px solid var(--line); border-radius: 16px; padding: 8px 10px; }
+.ss-matches li .ss-grow { min-width: 0; }
+.ss-matches strong { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .ss-matches li { grid-template-columns: auto 1fr auto; } .ss-matches li .ss-grow { grid-column: 2 / 4; } .ss-matches li > .ss-btn:not(.ghost) { grid-column: 2; grid-row: 2; justify-self: start; } .ss-matches li > .ss-btn.ghost { grid-column: 3; grid-row: 2; } .ss-matches .ss-pair { grid-row: span 2; } }
+.ss-matches small { display: block; }
+.ss-pair { display: flex; flex: none; border-radius: 12px; overflow: hidden; border: 2px solid var(--line); }
+.ss-pair span { width: 22px; height: 44px; }
+.ss-link.inline { display: inline; font-size: inherit; padding: 0; text-decoration: underline; color: inherit; }

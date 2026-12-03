@@ -35,3 +35,7 @@ create policy "rodicia spravuju subory" on public.studio_subory
     for all to authenticated using (public.is_parent()) with check (public.is_parent());
 
 grant select, insert, update, delete on public.studio_projekty, public.studio_subory to authenticated;
+
+-- Farby projektu (Pantone a iné), ktoré si Peter vyberie vo vzorkovníku: [{ "code": "PANTONE 186 C", "hex": "#c8102e" }]
+alter table public.studio_projekty add column farby jsonb not null default '[]'::jsonb
+    check (jsonb_typeof(farby) = 'array' and jsonb_array_length(farby) <= 60);
