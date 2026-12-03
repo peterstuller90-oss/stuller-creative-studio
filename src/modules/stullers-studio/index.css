@@ -198,3 +198,19 @@ p { margin: 0; line-height: 1.4; }
 @media (max-width: 520px) {
   .ss-tabs button { flex-direction: column; gap: 3px; border-radius: 18px; padding: 8px 4px; font-size: 13px; }
 }
+
+/* ── Hlavičky sekcií: názov celou šírkou, popis pod ním (aj na úzkom mobile) ── */
+.ss-section > summary { padding: 14px 16px; gap: 12px; }
+.ss-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ss-sum-title { font-size: 20px; line-height: 1.2; overflow-wrap: break-word; }
+.ss-section > summary .ss-sum small { font-size: 14px; line-height: 1.25; color: var(--muted); }
+/* Sekcia v sekcii (Rýchly nástroj): bez tieňa a s menšími okrajmi, aby mala obsah miesto. */
+.ss-section .ss-section { box-shadow: none; border-radius: 18px; }
+.ss-section .ss-section > summary { padding: 10px 12px; gap: 10px; }
+.ss-section .ss-section .ss-tile { width: 36px; height: 36px; border-radius: 11px; }
+.ss-section .ss-section .ss-sum-title { font-size: 18px; }
+@media (max-width: 520px) {
+  .ss-body { padding: 0 14px 16px; }
+  .ss-section .ss-section .ss-body { padding: 0 10px 12px; }
+  .ss-fab { width: 54px; height: 54px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); }
+}
