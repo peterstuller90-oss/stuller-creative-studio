@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { FORMATS, canvasBlob, download, loadImage, nb, slug } from '../lib/util'
 import { FormatPicker } from './FormatPicker'
 import { clamp, onJob, type MockupJob } from '../lib/jobs'
+import { getAktivny } from '../lib/projekty'
+import { OBRAZOK } from '../lib/podklady'
+import { Zdroj } from './Zdroj'
 
 /** Mockups: a photo (shirt, poster, wall…) with the design placed on it, exported in the three formats. */
 
@@ -31,6 +34,7 @@ function draw(ctx: CanvasRenderingContext2D, W: number, H: number, bg: HTMLImage
 }
 
 export function Mockupy() {
+  const inProject = !!getAktivny()
   const [format, setFormat] = useState('ig')
   const [bg, setBg] = useState<HTMLImageElement | null>(null)
   const [art, setArt] = useState<HTMLImageElement | null>(null)
@@ -85,16 +89,20 @@ export function Mockupy() {
 
   return (
     <div className="ss-stack">
-      <p className="ss-muted">{nb('Nahraj fotku (tričko, plagát, stena…) a svoj návrh (najlepšie PNG s priehľadným pozadím). Návrh posúvaš ťahaním v náhľade.')}</p>
-      <div className="ss-grid2">
-        <label className="ss-drop sm">
-          <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0], setBg)} />
-          <span>{bg ? 'Fotka ✓ (zmeniť)' : 'Vybrať fotku'}</span>
-        </label>
-        <label className="ss-drop sm">
-          <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setArtName(f.name.replace(/\.[^.]+$/, '')); pick(f, setArt) }} />
-          <span>{art ? 'Návrh ✓ (zmeniť)' : 'Vybrať návrh'}</span>
-        </label>
+      <p className="ss-muted">{nb(inProject ? 'Vyber z podkladov fotku (tričko, plagát, stena…) a návrh. Návrh posúvaš ťahaním v náhľade.' : 'Nahraj fotku (tričko, plagát, stena…) a svoj návrh (najlepšie PNG s priehľadným pozadím). Návrh posúvaš ťahaním v náhľade.')}</p>
+      <div className={inProject ? 'ss-stack' : 'ss-grid2'}>
+        <Zdroj filter={OBRAZOK} accept="image/*" onFile={(f) => void pick(f, setBg)} title="Fotka (tričko, plagát…)">
+          <label className="ss-drop sm">
+            <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0], setBg)} />
+            <span>{bg ? 'Fotka ✓ (zmeniť)' : 'Vybrať fotku'}</span>
+          </label>
+        </Zdroj>
+        <Zdroj filter={OBRAZOK} accept="image/*" onFile={(f) => { setArtName(f.name.replace(/\.[^.]+$/, '')); void pick(f, setArt) }} title="Návrh">
+          <label className="ss-drop sm">
+            <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setArtName(f.name.replace(/\.[^.]+$/, '')); pick(f, setArt) }} />
+            <span>{art ? 'Návrh ✓ (zmeniť)' : 'Vybrať návrh'}</span>
+          </label>
+        </Zdroj>
       </div>
       <FormatPicker value={format} onChange={setFormat} />
       <div className="ss-preview-wrap">
