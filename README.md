@@ -5,7 +5,6 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 ## Čo je vnútri
 | Časť | Stav |
 |---|---|
-| Stullers Asistent (AI agent pre všetky appky) | v hube (`src/modules/asistent`), iba rodičia. Agent beží v Edge Function `asistent` (`supabase/asistent/functions/asistent`), používa kľúč `ANTHROPIC_API_KEY` |
 | Stullers Home (rodinné úlohy) | v hube (`src/modules/home`) |
 | Ponuky (cenové ponuky a zmluvy) | v hube (`src/modules/ponuky`) |
 | Handrbolka Studio, Atelier Studio | v hube ako pôvodné appky (`public/apps/<id>/`), neskôr spoločné Studio s témami |
@@ -23,10 +22,10 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 - `src/lib/supabase.ts` – jeden spoločný Supabase klient pre všetky moduly.
 - `supabase/` – SQL a Edge Functions jednotlivých modulov.
 
-## Stullers Asistent (AI agent)
-- Agent = Claude v slučke s nástrojmi. Dostane správu a zoznam nástrojov (pozri rodinu, prideľ úlohu, pozri ponuky, výsledky učenia, otvor appku), sám si vyberá, ktorý zavolá, pozrie výsledok a pokračuje, kým nemá odpoveď.
-- Nástroje bežia s prihlásením človeka, ktorý píše, takže agent nesmie viac ako on (prideľovať iba rodič, ponuky iba admin ponúk). Schvaľovať, mazať a meniť body nevie.
-- Nový nástroj pridáš na dvoch miestach v `supabase/asistent/functions/asistent/index.ts`: popis v `TOOLS` a vykonanie v `spustiNastroj`. Nasadenie: `supabase functions deploy asistent`.
+## Asistent v Stullers Studio (AI agent)
+- V Stullers Studio je v rohu tlačidlo 🎤. Peter píše alebo diktuje, čo z čoho spraviť, prikladá súbory (systémový výber, teda aj iCloud Drive a Google Drive) a asistent pripraví animáciu, mockup alebo separácie, pustí stopky na hodinách, pridá Pantone farbu. Odpovedať vie aj nahlas.
+- Agent = Claude v slučke s nástrojmi. Slučka beží v prehliadači (`src/modules/stullers-studio/lib/agent.ts`), lebo tam sú súbory aj dáta appky. Edge Function `asistent` (`supabase/asistent/functions/asistent`) drží kľúč `ANTHROPIC_API_KEY`, pokyny a zoznam nástrojov a robí jedno kolo naraz. Používať ju smie iba rodič.
+- Nový nástroj: popis v `TOOLS` vo funkcii a vykonanie v `runTool` v `lib/agent.ts`. Sekcie dostávajú prácu cez `lib/jobs.ts`. Nasadenie funkcie: `supabase functions deploy asistent`.
 
 ## Bezpečnosť
 - V kóde je iba verejný (publishable) Supabase kľúč. Dáta chráni prihlásenie a RLS pravidlá v databáze.

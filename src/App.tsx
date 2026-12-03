@@ -12,7 +12,6 @@ const MODULES: Record<string, React.LazyExoticComponent<() => React.JSX.Element>
   home: lazy(() => import('./modules/home/App')),
   ponuky: lazy(() => import('./modules/ponuky/App')),
   'stullers-studio': lazy(() => import('./modules/stullers-studio/App')),
-  asistent: lazy(() => import('./modules/asistent/App')),
 }
 
 const route = () => location.hash.slice(1).split('/')[1] ?? ''

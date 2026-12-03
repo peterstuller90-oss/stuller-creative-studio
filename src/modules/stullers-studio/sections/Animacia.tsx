@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { readPsdFile, readSvg, type LayerDoc } from '../lib/layers'
 import { FORMATS, canvasBlob, download, ease, nb, slug } from '../lib/util'
+import { clamp, onJob, type AnimJob } from '../lib/jobs'
 import { FormatPicker } from './FormatPicker'
 
 /** Animation from a vector (SVG) or a Photoshop file (PSD): each layer gets its own entrance. */
@@ -96,6 +97,27 @@ export function Animacia({ source }: { source: 'svg' | 'psd' }) {
     } catch (e) { setError((e as Error).message) }
     setBusy('')
   }
+
+  // A job from the assistant: load its file, then apply its settings (and one motion for every layer).
+  useEffect(() => onJob<AnimJob>(source === 'svg' ? 'animacia-svg' : 'animacia-psd', async (job) => {
+    setError(''); setBusy('Načítavam vrstvy…')
+    try {
+      const d = source === 'svg' ? await readSvg(job.file) : await readPsdFile(job.file)
+      const preset = PRESETS.some((p) => p.id === job.preset) ? job.preset! : ''
+      setDoc(preset ? { ...d, layers: d.layers.map((l) => ({ ...l, preset })) } : d)
+      setFileName(job.file.name.replace(/\.[^.]+$/, ''))
+      setS((cur) => ({
+        format: FORMATS.some((f) => f.id === job.format) ? job.format! : cur.format,
+        seconds: clamp(job.seconds, 2, 15, cur.seconds),
+        inSec: clamp(job.inSec, 0.2, 3, cur.inSec),
+        stagger: clamp(job.stagger, 0, 1.5, cur.stagger),
+        bg: /^#[0-9a-f]{6}$/i.test(job.bg ?? '') ? job.bg! : cur.bg,
+        fit: job.fit === 'cover' || job.fit === 'contain' ? job.fit : cur.fit,
+      }))
+      setPlaying(true)
+    } catch (e) { setError((e as Error).message) }
+    setBusy('')
+  }), [source])
 
   const setLayer = (i: number, patch: Partial<LayerDoc['layers'][number]>) =>
     doc && setDoc({ ...doc, layers: doc.layers.map((l, j) => (j === i ? { ...l, ...patch } : l)) })

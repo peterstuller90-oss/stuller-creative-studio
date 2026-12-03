@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Animacia } from './sections/Animacia'
+import { Asistent } from './sections/Asistent'
 import { Hodiny } from './sections/Hodiny'
 import { Mockupy } from './sections/Mockupy'
 import { Pantone } from './sections/Pantone'
@@ -9,9 +10,9 @@ import './index.css'
 
 /** Stullers studio: work tools for Štullers projects. Every section starts folded. */
 
-function Section({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+function Section({ id, title, note, children }: { id: string; title: string; note: string; children: ReactNode }) {
   return (
-    <details className="ss-section">
+    <details className="ss-section" id={`ss-${id}`}>
       <summary>
         <span className="ss-grow">{title}</span>
         <small>{note}</small>
@@ -38,13 +39,13 @@ export default function App() {
         <p>{nb('Príprava do tlače, animácie, mockupy a čas na projektoch')}</p>
       </header>
 
-      <Section title="Rátanie hodín" note="čas na projektoch"><Hodiny /></Section>
-      <Section title="Príprava do tlače" note="separácie, štandardy EÚ"><Tlac /></Section>
-      <Section title="Pantone" note="naše farby"><Pantone /></Section>
-      <Section title="Animácia z vektoru" note="SVG → video"><Animacia source="svg" /></Section>
-      <Section title="Animácia z PSD" note="PSD → video"><Animacia source="psd" /></Section>
-      <Section title="Mockupy" note="návrh na fotke"><Mockupy /></Section>
-      <Section title="Upload na web" note="pripravujeme">
+      <Section id="hodiny" title="Rátanie hodín" note="čas na projektoch"><Hodiny /></Section>
+      <Section id="tlac" title="Príprava do tlače" note="separácie, štandardy EÚ"><Tlac /></Section>
+      <Section id="pantone" title="Pantone" note="naše farby"><Pantone /></Section>
+      <Section id="animacia-svg" title="Animácia z vektoru" note="SVG → video"><Animacia source="svg" /></Section>
+      <Section id="animacia-psd" title="Animácia z PSD" note="PSD → video"><Animacia source="psd" /></Section>
+      <Section id="mockupy" title="Mockupy" note="návrh na fotke"><Mockupy /></Section>
+      <Section id="web" title="Upload na web" note="pripravujeme">
         <Soon
           text="Web stullerscreative.com ešte nie je spustený, preto zatiaľ len plán:"
           steps={[
@@ -54,7 +55,7 @@ export default function App() {
           ]}
         />
       </Section>
-      <Section title="Objednávky z eshopu" note="pripravujeme">
+      <Section id="eshop" title="Objednávky z eshopu" note="pripravujeme">
         <Soon
           text="Objednávky z eshopu na stullerscreative.com sa budú zobrazovať tu. Plán:"
           steps={[
@@ -64,12 +65,13 @@ export default function App() {
           ]}
         />
       </Section>
-      <Section title="Ponuky" note="cenové ponuky a zmluvy">
+      <Section id="ponuky" title="Ponuky" note="cenové ponuky a zmluvy">
         <div className="ss-stack">
           <p>{nb('Ponuky s licenciami a zmluvou sú v samostatnej appke Ponuky.')}</p>
           <a className="ss-btn" href="#/ponuky">Otvoriť Ponuky</a>
         </div>
       </Section>
+      <Asistent />
     </main>
   )
 }
