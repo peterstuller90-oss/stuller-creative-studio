@@ -1265,7 +1265,7 @@ function slotItem(i) { const s = S.slots[i]; return s && s.id ? ITEMS[s.id] : nu
    ========================================================================= */
 let FADE = null, lastVideo = '';
 const SEQ = { beats: 0, t: 0 };
-const enabled = () => S.slots.map((s, i) => s.id && s.on ? i : -1).filter(i => i >= 0);
+const enabled = () => S.slots.map((s, i) => s.id && s.on && !(ITEMS[s.id] && ITEMS[s.id].state === 'error') ? i : -1).filter(i => i >= 0);
 function nextOf(i, rnd) {
   const en = enabled(); if (!en.length) return -1;
   if (rnd && en.length > 1) { let j; do { j = en[Math.floor(Math.random() * en.length)]; } while (j === i); return j; }
@@ -1304,14 +1304,25 @@ function updFade(t) {
   if (q >= 1) complete();
 }
 function updSeq(t) {
-  if (!S.seq.on || FADE || enabled().length < 2) return;
-  if (S.cur < 0) { go(nextOf(-1)); return; }
+  const dt = Math.min(0.1, t - (SEQ.last || t)); SEQ.last = t;
+  if (!S.seq.on || FADE) return;
+  if (S.cur < 0 || !enabled().includes(S.cur)) { const f = nextOf(S.cur); if (f >= 0 && f !== S.cur) go(f); return; }
+  if (enabled().length < 2) return;
   let fire = false;
-  if (S.seq.mode === 'beats') { if (A.beat && ++SEQ.beats >= Math.max(1, Math.round(S.seq.beats))) fire = true; }
+  if (S.seq.mode === 'beats') {
+    // počíta kopáky z mikrofónu; keď je ticho (žiadny beat 1,5 s), beží ďalej v tempe (posledné BPM alebo 120)
+    if (A.beat) { SEQ.beats++; SEQ.acc = 0; }
+    else if (t - A.lastBeat > 1.5) { SEQ.acc = (SEQ.acc || 0) + dt * ((A.bpm || 120) / 60); if (SEQ.acc >= 1) { SEQ.acc -= 1; SEQ.beats++; } }
+    if (SEQ.beats >= Math.max(1, Math.round(S.seq.beats))) fire = true;
+  }
   else if (S.seq.mode === 'sec') { if (t - SEQ.t >= S.seq.sec) fire = true; }
   else {
     const it = slotItem(S.cur);
-    if (it && it.el) { const d = it.el.duration; if (isFinite(d) && d > 0.5 && t - SEQ.t > 1 && it.el.currentTime >= d - Math.max(0.15, Math.min(S.fadeT, d * 0.4))) fire = true; }
+    if (it && it.el) {
+      const d = it.el.duration;
+      if (isFinite(d) && d > 0.5) { if (t - SEQ.t > 1 && (it.el.currentTime >= d - Math.max(0.15, Math.min(S.fadeT, d * 0.4)) || t - SEQ.t > d + 0.5)) fire = true; }
+      else if (t - SEQ.t >= S.seq.sec) fire = true;
+    }
     else if (t - SEQ.t >= S.seq.sec) fire = true;    // SVG v režime „na konci videa“ ide po sekundách
   }
   if (fire) go(nextOf(S.cur, S.seq.rnd));
@@ -1629,7 +1640,7 @@ function onSet(k, v) {
   else if (k === 'a.smooth' && analyser) analyser.smoothingTimeConstant = clamp(v, 0, 0.95);
   else if (k === 'quality') resize();
   else if (k === 'hideUI') setHide(v);
-  else if (k === 'seq.on' || k === 'seq.mode') { SEQ.t = now(); SEQ.beats = 0; }
+  else if (k === 'seq.on' || k === 'seq.mode') { SEQ.t = now(); SEQ.beats = 0; SEQ.acc = 0; if (k === 'seq.on' && v && ROLE !== 'ctl') { const n = nextOf(S.cur, S.seq.rnd); if (n >= 0 && n !== S.cur) go(n); else if (S.cur < 0 && n >= 0) go(n); } }
 }
 function setHide(v) {
   S.hideUI = !!v; document.documentElement.classList.toggle('hidden', S.hideUI); uiDirty = true;
