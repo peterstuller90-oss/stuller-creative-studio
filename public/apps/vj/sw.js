@@ -1,6 +1,6 @@
 // VJ Engine: uloží appku do zariadenia, aby išla aj bez internetu (scope iba apps/vj/).
 // Online sa vždy načíta najnovšia verzia, offline sa použije uložená.
-const CACHE = 'vj-engine-v4'
+const CACHE = 'vj-engine-v4-1'
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
 
 self.addEventListener('install', (e) => {
