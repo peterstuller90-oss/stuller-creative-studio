@@ -13,6 +13,7 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 | Hudy Packaging | v hube (`public/apps/hudy/`), CMYK šablóna .ai sa nahrá raz tlačidlom Šablóna (nie je v repozitári) |
 | Učiteľ 2.0 (diktáty z vybraných slov) | v hube (`public/apps/ucitel/`), otvorí sa aj bez prihlásenia (`#/ucitel`), dáta v `diktat_results` a `diktat_payouts` (`supabase/ucitel/diktaty.sql`). Banku viet kontroluje `node tools/check-ucitel-bank.mjs` |
 | Anglina (anglické slovíčka pre Ota) | v hube (`public/apps/anglina/`), bez prihlásenia (`#/anglina`), dáta v `anglina_events` (`supabase/anglina/anglina.sql`). Slovíčka kontroluje `node tools/check-anglina.mjs` |
+| VJ Engine (audio-reaktívne vizuály pre iPad/iPhone) | samostatná stránka `public/apps/vj/` (jeden súbor `index.html`, bez knižníc), otvára sa v novom okne kvôli mikrofónu a celej obrazovke, offline cez vlastný `sw.js`. Presety v `vj_presets` (`supabase/vj/vj.sql`). Ovládanie z iPhonu bez internetu cez `vj_server.py` (návod na začiatku `index.html`) |
 
 ## Ako to funguje
 - `src/App.tsx` – prihlásenie (rodinné profily s PIN, alebo e-mail), úvodná obrazovka s dlaždicami, otváranie modulov na `#/<id>`.
