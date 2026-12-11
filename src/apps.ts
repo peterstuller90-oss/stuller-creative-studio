@@ -30,4 +30,6 @@ export const APPS: HubApp[] = [
   { id: 'anglina', name: 'Anglina', description: 'Anglické slovíčka pre Ota: témy, úrovne, kalendár, odmeny (bez prihlásenia)', frame: 'apps/anglina/', public: true, audience: ['parent', 'child', 'other'] },
   { id: 'roker', name: 'Roker dizajnér', description: 'Oto si s Claudom navrhuje svoju kockatú postavičku', link: 'https://claude.ai/artifact/LfL22jnfASPhP2h6HZUHhD', highlight: true, public: true, audience: ['parent', 'child'] },
   { id: 'hudy', name: 'Hudy Packaging', description: 'Generátor obalov', frame: 'apps/hudy/', audience: ['parent'] },
+  // Otvára sa ako samostatná stránka (nie v rámci hubu), aby Safari povolil mikrofón a appka išla na celú obrazovku a offline.
+  { id: 'vj', name: 'VJ Engine', description: 'Audio-reaktívne vizuály: MP4 + SVG, decky A/B s faderom, živý mikrofón (bez prihlásenia)', link: `${import.meta.env.BASE_URL}apps/vj/`, public: true, audience: ['parent'] },
 ]
