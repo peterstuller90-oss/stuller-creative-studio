@@ -439,7 +439,7 @@ const Bus = {
     ws.onerror = () => {};
   },
   raw(topic, event, payload) { const ref = String(++this.ref); if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ topic, event, payload, ref, join_ref: this.joinRef })); return ref; },
-  push(event, payload, isJoin) { const ref = this.raw('realtime:vj-' + this.code, event, payload); if (isJoin) this.joinRef = ref; },
+  push(event, payload, isJoin) { if (isJoin) this.joinRef = String(this.ref + 1); this.raw('realtime:vj-' + this.code, event, payload); },   // join_ref = ref správy phx_join
   recv(ev, data) { this.peerT = now(); if (this.onMsg) this.onMsg(ev, data); },
   send(ev, data) {
     if (this.joined) this.push('broadcast', { type: 'broadcast', event: ev, payload: data });

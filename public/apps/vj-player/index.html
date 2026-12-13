@@ -222,7 +222,9 @@ const Bus = {
     catch (e) { setTimeout(() => this.connect(), 3000); return; }
     this.ws = ws; this.joined = false;
     ws.onopen = () => {
-      this.joinRef = this.raw('realtime:vj2-' + this.code, 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '', enabled: false }, postgres_changes: [], private: false } });
+      // join_ref musí byť rovnaké ako ref správy phx_join, inak server ďalšie správy v kanáli zahodí
+      this.joinRef = String(++this.ref);
+      ws.send(JSON.stringify({ topic: 'realtime:vj2-' + this.code, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '', enabled: false }, postgres_changes: [], private: false } }, ref: this.joinRef, join_ref: this.joinRef }));
       clearInterval(this.hb); this.hb = setInterval(() => this.raw('phoenix', 'heartbeat', {}), 25000);
     };
     ws.onmessage = e => {
@@ -230,6 +232,7 @@ const Bus = {
       if (m.event === 'phx_reply' && m.ref === this.joinRef) { this.joined = !!(m.payload && m.payload.status === 'ok'); if (this.joined && this.role === 'ctl') this.send('hello', {}); paintStatus(); }
       else if (m.event === 'broadcast' && m.payload) this.recv(m.payload.payload);
       else if (m.event === 'phx_error' || m.event === 'phx_close') { this.joined = false; try { ws.close(); } catch (er) {} }
+      else if (m.event === 'phx_reply' && m.payload && m.payload.status === 'error' && m.topic !== 'phoenix') { console.warn('realtime', m.payload); }
     };
     ws.onclose = () => { clearInterval(this.hb); this.joined = false; paintStatus(); if (this.ws === ws) setTimeout(() => this.connect(), 1500); };
     ws.onerror = () => {};
@@ -368,6 +371,7 @@ function startOut(code) {
   $('#pcode').textContent = code; store.set('code', code);
   Bus.onMsg = apply; Bus.start(code, 'out');
   if (S.list.length) show(Math.min(S.cur, S.list.length - 1), true);
+  else autoFill();
   setInterval(() => pushState(false), 500);
   // ťuknutie = ukáž/skry kód, dvojklik = celá obrazovka, klávesy
   $('#out').addEventListener('click', () => $('#pair').classList.toggle('hide'));
@@ -378,6 +382,15 @@ function startOut(code) {
     else if (k === 'b') apply('black'); else if (k === 'f') fullscreen();
   });
   lockScreen();
+}
+// prázdny playlist → výstup si sám načíta všetky videá z galérie a hrá ich za sebou
+async function autoFill() {
+  let ids = [];
+  try {
+    const r = await fetch(`${SUPA_URL}/storage/v1/object/list/${BUCKET}`, { method: 'POST', headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: FOLDER, limit: 1000, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }) });
+    if (r.ok) ids = (await r.json()).filter(x => x.name && isVid(x.name)).map(x => FOLDER + '/' + x.name);
+  } catch (e) { ids = store.get('gal', []); }
+  if (!S.list.length && ids.length) { S.list = ids.filter(okId).slice(0, 200); saveOut(); show(0, true); }
 }
 function fullscreen() { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); }
 async function lockScreen() { try { if (navigator.wakeLock) { await navigator.wakeLock.request('screen'); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); }); } } catch (e) {} }
