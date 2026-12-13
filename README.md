@@ -14,6 +14,7 @@ Jedna appka pre všetky Štullers appky: jedno prihlásenie, jeden dizajn (font 
 | Učiteľ 2.0 (diktáty z vybraných slov) | v hube (`public/apps/ucitel/`), otvorí sa aj bez prihlásenia (`#/ucitel`), dáta v `diktat_results` a `diktat_payouts` (`supabase/ucitel/diktaty.sql`). Banku viet kontroluje `node tools/check-ucitel-bank.mjs` |
 | Anglina (anglické slovíčka pre Ota) | v hube (`public/apps/anglina/`), bez prihlásenia (`#/anglina`), dáta v `anglina_events` (`supabase/anglina/anglina.sql`). Slovíčka kontroluje `node tools/check-anglina.mjs` |
 | VJ Engine (audio-reaktívne vizuály pre iPad/iPhone) | samostatná stránka `public/apps/vj/` (jeden súbor `index.html`, bez knižníc), otvára sa v novom okne kvôli mikrofónu a celej obrazovke, offline cez vlastný `sw.js`. Presety v `vj_presets` (`supabase/vj/vj.sql`). Ovládanie z iPhonu bez internetu cez `vj_server.py` (návod na začiatku `index.html`) |
+| VJ Player (jednoduchý prehrávač videí na projekciu) | samostatná stránka `public/apps/vj-player/` (jeden súbor, bez knižníc). Režim VÝSTUP (čistý obraz) a OVLÁDAČ (iPhone/iPad/Mac) spárované 6-miestnym kódom cez Supabase Realtime, na tom istom zariadení cez BroadcastChannel. Galéria = Storage bucket `vj-designs/designs`, videá sa cachujú na výstupe pre offline |
 
 ## Ako to funguje
 - `src/App.tsx` – prihlásenie (rodinné profily s PIN, alebo e-mail), úvodná obrazovka s dlaždicami, otváranie modulov na `#/<id>`.

@@ -32,4 +32,5 @@ export const APPS: HubApp[] = [
   { id: 'hudy', name: 'Hudy Packaging', description: 'Generátor obalov', frame: 'apps/hudy/', audience: ['parent'] },
   // Otvára sa ako samostatná stránka (nie v rámci hubu), aby Safari povolil mikrofón a appka išla na celú obrazovku a offline.
   { id: 'vj', name: 'VJ Engine', description: 'Audio-reaktívne vizuály: MP4 + SVG, decky A/B s faderom, živý mikrofón (bez prihlásenia)', link: `${import.meta.env.BASE_URL}apps/vj/`, public: true, audience: ['parent'] },
+  { id: 'vj-player', name: 'VJ Player', description: 'Jednoduchý prehrávač videí na projekciu: galéria, playlist, ovládanie z iPhonu, iPadu aj MacBooku', link: `${import.meta.env.BASE_URL}apps/vj-player/`, public: true, audience: ['parent'] },
 ]
