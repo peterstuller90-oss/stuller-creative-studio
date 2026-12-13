@@ -1,6 +1,6 @@
 // VJ Player: uloží appku do zariadenia, aby išla aj bez internetu (scope iba apps/vj-player/).
 // Online sa vždy načíta najnovšia verzia, offline sa použije uložená.
-const CACHE = 'vj-player-v3'
+const CACHE = 'vj-player-v4'
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
 
 self.addEventListener('install', (e) => {
